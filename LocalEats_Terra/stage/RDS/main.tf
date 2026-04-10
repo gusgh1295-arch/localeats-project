@@ -11,6 +11,14 @@ data "terraform_remote_state" "vpc" {
     region = "ap-northeast-2"
   }
 }
+data "terraform_remote_state" "security" {
+  backend = "s3"
+  config = { 
+    bucket = "localeats-state-bucket-03301-2026", 
+    key    = "stage/security/terraform.tfstate", 
+    region = "ap-northeast-2" 
+  }
+}
 
 # ==========================================
 # 2. 스테이징 Aurora 모듈 호출 및 구성
@@ -28,7 +36,7 @@ module "main_aurora" {
   db_password = var.db_password
 
   # 보안 그룹 주입 (콘솔 자원)
-  console_sg_id = var.console_rds_sg_id
+  db_sg_id = data.terraform_remote_state.security.outputs.rds_sg_id
   
   # 네트워크 자원 주입 (VPC Remote State에서 가져옴)
   vpc_id               = data.terraform_remote_state.vpc.outputs.vpc_id

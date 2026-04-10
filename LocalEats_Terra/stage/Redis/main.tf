@@ -10,6 +10,14 @@ data "terraform_remote_state" "vpc" {
     region = "ap-northeast-2"
   }
 }
+data "terraform_remote_state" "security" {
+  backend = "s3"
+  config = { 
+    bucket = "localeats-state-bucket-03301-2026", 
+    key    = "stage/security/terraform.tfstate", 
+    region = "ap-northeast-2" 
+  }
+}
 
 # ==========================================
 # 2. Redis 캐시 계층 생성
@@ -21,8 +29,7 @@ module "main_redis" {
   cluster_id = "django-cache" # 직관적인 클러스터 이름 지정
   node_type  = var.redis_node_type
 
-  # 콘솔에서 만든 보안 그룹 주입
-  console_sg_id = var.console_redis_sg_id
+  security_group_ids = data.terraform_remote_state.security.outputs.redis_sg_id
 
   # VPC 출력값에서 Elasticache 서브넷 그룹 이름 주입
   # (이름이 길 수 있으니 오타에 주의하세요)

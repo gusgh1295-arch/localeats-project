@@ -31,3 +31,22 @@ output "elasticache_subnets" {
   description = "캐시 서브넷 ID 리스트 (격리된 환경인 Redis/Elasticache 배치를 위해 참조됩니다)"
   value       = module.vpc.elasticache_subnets
 }
+
+# ==========================================
+# 추가된 서브넷 그룹 이름 출력 (RDS / Redis 용)
+# ==========================================
+
+output "database_subnet_group_name" {
+  description = "RDS(Aurora) 생성을 위한 데이터베이스 서브넷 그룹 이름"
+  value       = module.vpc.database_subnet_group_name
+}
+
+output "elasticache_subnet_group_name" {
+  description = "Redis 생성을 위한 캐시 서브넷 그룹 이름"
+  value       = module.vpc.elasticache_subnet_group_name
+}
+
+output "vpc_cidr_block" {
+  description = "VPC의 전체 CIDR 대역 (보안 그룹 연동용)"
+  value       = module.vpc.vpc_cidr_block
+}

@@ -1,6 +1,14 @@
 # ==========================================
 # 1. 이전 단계의 모든 Remote State 불러오기
 # ==========================================
+data "terraform_remote_state" "security" {
+  backend = "s3"
+  config = { 
+    bucket = "localeats-state-bucket-03301-2026", 
+    key    = "stage/security/terraform.tfstate", 
+    region = "ap-northeast-2" 
+  }
+}
 data "terraform_remote_state" "vpc" {
   backend = "s3"
   config = { bucket = "localeats-state-bucket-03301-2026", key = "stage/vpc/terraform.tfstate", region = "ap-northeast-2" }
@@ -31,7 +39,7 @@ module "main_app" {
   env           = var.env
   ami_id        = var.ami_id
   instance_type = "t3.small"
-  app_sg_id     = var.console_app_sg_id
+  app_sg_id = data.terraform_remote_state.security.outputs.app_sg_id
 
   # VPC 정보 주입 (Private Subnet에 배치)
   vpc_id          = data.terraform_remote_state.vpc.outputs.vpc_id

@@ -26,7 +26,7 @@ resource "aws_elasticache_replication_group" "this" {
   # 파라미터 및 네트워크 연결
   parameter_group_name = aws_elasticache_parameter_group.this.name
   subnet_group_name    = var.elasticache_subnet_group_name
-  security_group_ids   = [var.console_sg_id]
+  security_group_ids   = [var.security_group_ids]
 
   # [스테이징 최적화] 비용 절감을 위해 단일 노드로 구성 (운영 환경은 2개 이상 권장)
   num_cache_clusters         = 1
