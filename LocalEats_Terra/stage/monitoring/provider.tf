@@ -1,0 +1,28 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+
+  backend "s3" {
+    bucket         = "localeats-state-bucket-03301-2026"
+    key            = "stage/monitoring/terraform.tfstate" # ★ 모니터링 전용 상태 격리
+    region         = "ap-northeast-2"
+    dynamodb_table = "terraform-up-and-running-locks"
+    encrypt        = true
+  }
+}
+
+provider "aws" {
+  region = "ap-northeast-2"
+
+  default_tags {
+    tags = {
+      Environment = "stage"
+      Project     = "localeats"
+      ManagedBy   = "Terraform"
+    }
+  }
+}
