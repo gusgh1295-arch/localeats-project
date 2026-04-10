@@ -50,6 +50,7 @@ resource "aws_launch_template" "app" {
     DB_HOST       = var.db_host
     REDIS_HOST    = var.redis_host
     MONITORING_IP = var.monitoring_ip
+    NODE_EXPORTER_VER  = "1.8.2"
   }))
 
   lifecycle {

@@ -2,9 +2,10 @@
 resource "aws_s3_bucket" "terraform_state" {
   bucket = "localeats-state-bucket-03301-2026"
 
+  force_destroy = true
   # 실수로 버킷을 삭제하는 것을 방지
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
     # 삭제하고 싶으면 이 부분을 false로 바꿔야 합니다.
   }
 }

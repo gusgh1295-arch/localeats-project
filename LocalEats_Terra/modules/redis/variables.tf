@@ -19,8 +19,8 @@ variable "node_type" {
 # ==========================================
 # 네트워크 및 보안 설정
 # ==========================================
-variable "console_sg_id" {
-  description = "콘솔에서 직접 생성한 Redis용 보안 그룹 ID"
+variable "security_group_ids" {
+  description = "Redis용 보안 그룹 ID"
   type        = string
 }
 

@@ -12,6 +12,7 @@ module "alb" {
   vpc_id  = var.vpc_id
   subnets = var.public_subnets
 
+  enable_deletion_protection = false
   # [보안 그룹] 콘솔 자원 주입
   create_security_group = false
   security_groups       = [var.console_alb_sg_id]

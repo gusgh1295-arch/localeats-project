@@ -9,7 +9,7 @@ module "aurora" {
 
   # [엔진 설정] Django ORM의 성능을 극대화하기 위한 PostgreSQL 선택
   engine         = "aurora-postgresql"
-  engine_version = "15.4" # 안정성이 검증된 버전 지정
+  engine_version = "15.17" # 안정성이 검증된 버전 지정
   port           = 5432
 
   # [컴퓨팅 설정] Aurora는 스토리지와 컴퓨팅이 분리되어 있어, 인스턴스만 따로 정의합니다.
@@ -25,7 +25,7 @@ module "aurora" {
   
   # [보안 연동] 테라폼 내부에서 SG 생성을 끄고, 콘솔에서 만든 SG ID를 직접 매핑
   create_security_group  = false
-  vpc_security_group_ids = [var.console_sg_id]
+  vpc_security_group_ids = [var.db_sg_id]
 
   # [인증 정보]
   database_name   = var.db_name
