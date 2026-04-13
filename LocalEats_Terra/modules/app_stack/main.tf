@@ -3,12 +3,12 @@
 # ==========================================
 resource "aws_lb_target_group" "app_tg" {
   name     = "${var.env}-django-tg"
-  port     = 8000 # Django 기본 포트
+  port     = 80
   protocol = "HTTP"
   vpc_id   = var.vpc_id
 
   health_check {
-    path                = "/health/" # Django에 헬스체크 엔드포인트가 있다고 가정
+    path                = "/" 
     protocol            = "HTTP"
     matcher             = "200"
     interval            = 30

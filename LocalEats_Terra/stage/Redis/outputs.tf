@@ -8,3 +8,4 @@ output "stage_redis_endpoint" {
   description = "스테이징 Redis 접속 엔드포인트"
   value       = module.main_redis.redis_endpoint
 }
+

@@ -9,3 +9,4 @@ output "asg_name" {
   value       = module.main_app.asg_name 
   # (주의: app_stack 모듈의 outputs.tf에 asg_name 출력이 정의되어 있어야 합니다)
 }
+

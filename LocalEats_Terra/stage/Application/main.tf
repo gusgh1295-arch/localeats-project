@@ -4,30 +4,40 @@
 data "terraform_remote_state" "security" {
   backend = "s3"
   config = { 
-    bucket = "localeats-state-bucket-03301-2026", 
+    bucket = "localeats-state-bucket-03301-2026-0413", 
     key    = "stage/security/terraform.tfstate", 
     region = "ap-northeast-2" 
   }
 }
 data "terraform_remote_state" "vpc" {
   backend = "s3"
-  config = { bucket = "localeats-state-bucket-03301-2026", key = "stage/vpc/terraform.tfstate", region = "ap-northeast-2" }
+  config = { bucket = "localeats-state-bucket-03301-2026-0413", 
+  key = "stage/vpc/terraform.tfstate", 
+  region = "ap-northeast-2" }
 }
 data "terraform_remote_state" "rds" {
   backend = "s3"
-  config = { bucket = "localeats-state-bucket-03301-2026", key = "stage/rds/terraform.tfstate", region = "ap-northeast-2" }
+  config = { bucket = "localeats-state-bucket-03301-2026-0413", 
+  key = "stage/rds/terraform.tfstate", 
+  region = "ap-northeast-2" }
 }
 data "terraform_remote_state" "redis" {
   backend = "s3"
-  config = { bucket = "localeats-state-bucket-03301-2026", key = "stage/redis/terraform.tfstate", region = "ap-northeast-2" }
+  config = { bucket = "localeats-state-bucket-03301-2026-0413", 
+  key = "stage/redis/terraform.tfstate", 
+  region = "ap-northeast-2" }
 }
 data "terraform_remote_state" "alb" {
   backend = "s3"
-  config = { bucket = "localeats-state-bucket-03301-2026", key = "stage/alb/terraform.tfstate", region = "ap-northeast-2" }
+  config = { bucket = "localeats-state-bucket-03301-2026-0413", 
+  key = "stage/alb/terraform.tfstate", 
+  region = "ap-northeast-2" }
 }
 data "terraform_remote_state" "monitoring" {
   backend = "s3"
-  config = { bucket = "localeats-state-bucket-03301-2026", key = "stage/monitoring/terraform.tfstate", region = "ap-northeast-2" }
+  config = { bucket = "localeats-state-bucket-03301-2026-0413", 
+  key = "stage/monitoring/terraform.tfstate", 
+  region = "ap-northeast-2" }
 }
 
 # ==========================================
@@ -38,7 +48,7 @@ module "main_app" {
 
   env           = var.env
   ami_id        = var.ami_id
-  instance_type = "t3.small"
+  instance_type = "t3.small" # 스테이징 환경에서는 t3.small로 충분히 테스트 가능
   app_sg_id = data.terraform_remote_state.security.outputs.app_sg_id
 
   # VPC 정보 주입 (Private Subnet에 배치)
