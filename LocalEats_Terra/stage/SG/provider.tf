@@ -1,6 +1,6 @@
 terraform {
   backend "s3" {
-    bucket         = "localeats-state-bucket-03301-2026"
+    bucket         = "localeats-state-bucket-03301-2026-0413"
     key            = "stage/security/terraform.tfstate" # Security 전용 상태 격리
     region         = "ap-northeast-2"
     dynamodb_table = "terraform-up-and-running-locks"
@@ -11,3 +11,4 @@ terraform {
 provider "aws" {
   region = "ap-northeast-2"
 }
+

@@ -8,3 +8,4 @@ output "stage_db_endpoint" {
   description = "스테이징 환경의 최종 데이터베이스 접속 엔드포인트"
   value       = module.main_aurora.cluster_endpoint
 }
+

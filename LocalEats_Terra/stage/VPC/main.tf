@@ -19,3 +19,4 @@ module "main_vpc" {
   database_subnets    = var.database_subnets    # 데이터베이스용 (외부 격리, RDS 배치)
   elasticache_subnets = var.elasticache_subnets # 캐시 메모리용 (외부 격리, Redis 배치)
 }
+

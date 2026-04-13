@@ -50,3 +50,4 @@ output "vpc_cidr_block" {
   description = "VPC의 전체 CIDR 대역 (보안 그룹 연동용)"
   value       = module.vpc.vpc_cidr_block
 }
+

@@ -131,9 +131,9 @@ systemctl start node_exporter
 # ============================================================
 # 7. EFS 마운트 유틸 설치  (공유 스토리지)
 # ============================================================
-echo "[7/8] EFS Utils 설치"
-dnf install -y amazon-efs-utils
-mkdir -p /mnt/efs/media
+# echo "[7/8] EFS Utils 설치"
+# dnf install -y amazon-efs-utils
+# mkdir -p /mnt/efs/media
 # mount -t efs -o tls <EFS_ID>:/ /mnt/efs/media  ← 실제 EFS ID 입력 후 주석 해제
 
 

@@ -4,7 +4,7 @@
 module "alb" {
   source  = "terraform-aws-modules/alb/aws"
   version = "~> 9.0"
-
+  # 외부모듈 사용
   name = "${var.env}-${var.alb_name}"
 
   load_balancer_type = "application"

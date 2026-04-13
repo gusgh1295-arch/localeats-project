@@ -14,3 +14,4 @@ variable "alb_listener_arn" { type = string }
 variable "db_host" { type = string }
 variable "redis_host" { type = string }
 variable "monitoring_ip" { type = string }
+

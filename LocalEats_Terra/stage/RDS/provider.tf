@@ -7,7 +7,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket         = "localeats-state-bucket-03301-2026"
+    bucket         = "localeats-state-bucket-03301-2026-0413"
     key            = "stage/rds/terraform.tfstate" # RDS 전용 상태 저장!
     region         = "ap-northeast-2"
     dynamodb_table = "terraform-up-and-running-locks"
@@ -26,3 +26,4 @@ provider "aws" {
     }
   }
 }
+
