@@ -22,6 +22,14 @@ resource "aws_security_group" "alb" {
     cidr_blocks = ["0.0.0.0/0"] # 외부 전체 허용 (이후 WAF 연결)
   }
 
+  ingress {
+      description = "HTTPS from internet"
+      from_port   = 443
+      to_port     = 443
+      protocol    = "tcp"
+      cidr_blocks = ["0.0.0.0/0"]
+    }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -87,18 +95,29 @@ resource "aws_security_group" "app" {
 }
 
 # ==========================================
-# 4. RDS (Aurora) 보안 그룹
+# 4. RDS (MySQL) 보안 그룹
 # ==========================================
 resource "aws_security_group" "rds" {
   name        = "stage-rds-sg"
-  description = "Security group for Aurora PostgreSQL"
+  description = "Security group for MySQL 8.4" # 설명 수정
   vpc_id      = data.terraform_remote_state.vpc.outputs.vpc_id
 
+  # [변경] PostgreSQL(5432) -> MySQL(3306)
   ingress {
-    from_port       = 5432
-    to_port         = 5432
+    description     = "Allow MySQL traffic from App servers"
+    from_port       = 3306 # MySQL 기본 포트
+    to_port         = 3306
     protocol        = "tcp"
-    security_groups = [aws_security_group.app.id] # 오직 App 서버만 DB 접근 가능
+    # 보안 핵심: 아무나 들어오는 게 아니라, 오직 App 보안 그룹을 가진 녀석들만 허용
+    security_groups = [aws_security_group.app.id] 
+  }
+
+  # 아웃바운드는 기본적으로 열어둡니다.
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
   }
 }
 
