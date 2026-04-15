@@ -23,10 +23,10 @@ data "terraform_remote_state" "security" {
 }
 
 # =================================================================
-# 2. 공식 RDS 모듈 호출 (MySQL 8.0)
+# 2. 공식 RDS 모듈 호출 (MySQL 8.4.8)
 # =================================================================
 module "mysql_rds" {
-  source = "../../modules/rds" # 선우님의 모듈 경로에 맞게 확인해주세요
+  source = "../../modules/rds" # 모듈 경로에 맞게 확인해주세요
 
   env               = "stage"
   db_name           = "localeats"
