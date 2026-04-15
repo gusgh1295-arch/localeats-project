@@ -2,8 +2,8 @@
 # 1. ALB 대상 그룹 (Target Group) 및 리스너 규칙 생성
 # ==========================================
 resource "aws_lb_target_group" "app_tg" {
-  name     = "${var.env}-django-tg"
-  port     = 80
+  name_prefix = "dj-tg-"
+  port     = 8000
   protocol = "HTTP"
   vpc_id   = var.vpc_id
 
@@ -15,6 +15,9 @@ resource "aws_lb_target_group" "app_tg" {
     timeout             = 5
     healthy_threshold   = 2
     unhealthy_threshold = 2
+  }
+  lifecycle {
+    create_before_destroy = true
   }
 }
 

@@ -64,8 +64,8 @@ resource "aws_security_group" "app" {
 
   # [규칙 1] ALB에서 들어오는 웹 트래픽만 허용
   ingress {
-    from_port       = 80 # Nginx 수신 포트
-    to_port         = 80
+    from_port       = 8000
+    to_port         = 8000
     protocol        = "tcp"
     security_groups = [aws_security_group.alb.id]
   }
