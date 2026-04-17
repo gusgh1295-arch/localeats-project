@@ -1,10 +1,13 @@
 # ==========================================
-# 최종 배포 결과 출력
+# 최종 배포 결과 출력 (Application 계층 연동용)
 # ==========================================
-# 이 값은 추후 EC2(Application) 계층에서 Django의 
-# settings.py 환경 변수(DATABASES HOST)로 전달되어 사용됩니다.
 
-output "stage_db_endpoint" {
-  value = module.mysql_rds.db_instance_endpoint
+output "db_writer_endpoint" {
+  description = "Django DATABASES 'HOST' 설정용 (쓰기)"
+  value       = module.mysql_rds.db_master_endpoint
 }
 
+output "db_reader_endpoint" {
+  description = "Django 읽기 전용 DB 설정용 (읽기)"
+  value       = module.mysql_rds.db_replica_endpoint
+}

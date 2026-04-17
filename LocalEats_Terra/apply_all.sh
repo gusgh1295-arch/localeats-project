@@ -68,10 +68,3 @@ done
 echo -e "\n${BLUE}==================================================${NC}"
 echo -e "${BLUE}🎉 모든 인프라 구성이 완료되었습니다!${NC}"
 echo -e "${BLUE}==================================================${NC}"
-
-# 6. ALB Unhealthy 디버깅을 위한 팁 출력
-echo -e "\n${YELLOW}💡 [Post-Deployment Tip]${NC}"
-echo -e "ALB가 Unhealthy라면 다음을 확인하세요:"
-echo -e "1. EC2 접속 로그: 'sudo tail -f /var/log/cloud-init-output.log'"
-echo -e "2. Django/에이전트 실행 여부: 'systemctl status django-app' 또는 'ps -ef | grep gunicorn'"
-echo -e "3. 헬스체크 경로: Target Group 설정의 Health Check Path가 정확한지 확인"
