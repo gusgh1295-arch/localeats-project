@@ -65,7 +65,7 @@ module "app_stack" {
 
   # [1] 기본 정보 및 골든 AMI
   env           = "stage"
-  ami_id        = "ami-097ae6d3b77df772b"
+  ami_id        = "ami-0d6bb91b4396368d5"
   instance_type = "t3.medium"
 
   # [2] 네트워크 및 보안 참조
