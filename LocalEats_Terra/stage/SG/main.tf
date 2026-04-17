@@ -127,3 +127,30 @@ resource "aws_security_group" "redis" {
     security_groups = [aws_security_group.app.id] # 오직 App 서버만 Redis 접근 가능
   }
 }
+
+# ==========================================
+# 6. EFS (Shared Storage) 보안 그룹
+# ==========================================
+resource "aws_security_group" "efs" {
+  name        = "stage-efs-sg"
+  description = "Security group for EFS Mount Targets"
+  vpc_id      = data.terraform_remote_state.vpc.outputs.vpc_id
+
+  ingress {
+    description     = "Allow NFS traffic from Application SG"
+    from_port       = 2049
+    to_port         = 2049
+    protocol        = "tcp"
+    # 보안 핵심: 오직 App 보안 그룹을 가진 인스턴스만 데이터 접속 허용
+    security_groups = [aws_security_group.app.id] 
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = { Name = "stage-efs-sg" }
+}

@@ -15,3 +15,7 @@ variable "db_host" { type = string }
 variable "redis_host" { type = string }
 variable "monitoring_ip" { type = string }
 
+variable "efs_id" {
+  description = "EFS ID for mounting in UserData"
+  type        = string
+}
