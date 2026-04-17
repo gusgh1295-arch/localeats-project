@@ -70,20 +70,11 @@ resource "aws_security_group" "app" {
   description = "Security group for Django ASG"
   vpc_id      = data.terraform_remote_state.vpc.outputs.vpc_id
 
-  # [규칙 1] ALB에서 들어오는 웹 트래픽만 허용
   ingress {
-    from_port       = 8000
-    to_port         = 8000
+    from_port       = 80
+    to_port         = 80
     protocol        = "tcp"
     security_groups = [aws_security_group.alb.id]
-  }
-
-  # [규칙 2] 모니터링 서버가 Node Exporter(9100) 메트릭을 수집할 수 있도록 허용
-  ingress {
-    from_port       = 9100
-    to_port         = 9100
-    protocol        = "tcp"
-    security_groups = [aws_security_group.monitoring.id]
   }
 
   egress {
