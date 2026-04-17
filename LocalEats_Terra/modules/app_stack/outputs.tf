@@ -1,30 +1,29 @@
 # ==========================================
-# 오토스케일링 그룹 (ASG) 정보
+# 1. Django 관련 출력
+# ==========================================
+output "django_secret_key" {
+  description = "테라폼 random_password로 자동 생성된 Django SECRET_KEY"
+  value       = random_password.django_secret.result
+  sensitive   = true # terraform apply 시 화면에 노출되지 않도록 설정
+}
+
+# ==========================================
+# 2. 로드 밸런싱 관련 출력 (ALB/TG)
+# ==========================================
+output "target_group_arn" {
+  description = "App 인스턴스들이 속한 대상 그룹(Target Group)의 ARN"
+  value       = aws_lb_target_group.app_tg.arn
+}
+
+# ==========================================
+# 3. 오토 스케일링 관련 출력 (ASG)
 # ==========================================
 output "asg_name" {
-  description = "생성된 오토스케일링 그룹의 이름"
-  # main.tf의 resource "aws_autoscaling_group" "app_asg"와 이름을 맞춤
+  description = "생성된 오토 스케일링 그룹의 이름"
   value       = aws_autoscaling_group.app_asg.name
 }
 
-output "asg_arn" {
-  description = "생성된 오토스케일링 그룹의 ARN"
-  value       = aws_autoscaling_group.app_asg.arn
-}
-
-# ==========================================
-# 시작 템플릿 (Launch Template) 정보
-# ==========================================
-output "launch_template_id" {
-  description = "생성된 Launch Template의 ID"
-  # main.tf의 resource "aws_launch_template" "app"과 이름을 맞춤
-  value       = aws_launch_template.app.id
-}
-
-# ==========================================
-# 보안 그룹 (Security Group) 정보
-# ==========================================
-output "app_sg_id" {
-  description = "앱 서버에 적용된 보안 그룹 ID"
-  value       = var.app_sg_id
+output "asg_id" {
+  description = "생성된 오토 스케일링 그룹의 ID"
+  value       = aws_autoscaling_group.app_asg.id
 }

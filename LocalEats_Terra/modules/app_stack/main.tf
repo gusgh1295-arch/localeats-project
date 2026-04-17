@@ -1,4 +1,13 @@
 # ==========================================
+# 0. Django SECRET_KEY 자동 생성 (추가)
+# ==========================================
+resource "random_password" "django_secret" {
+  length           = 50
+  special          = true
+  override_special = "!@#$%^&*(-_=+)" # Django에서 안전한 특수문자
+}
+
+# ==========================================
 # 1. ALB 대상 그룹 (Target Group) 및 리스너 규칙
 # ==========================================
 resource "aws_lb_target_group" "app_tg" {
@@ -40,21 +49,38 @@ resource "aws_lb_listener_rule" "app_routing" {
 }
 
 # ==========================================
-# 2. 시작 템플릿 (Launch Template) - 골든 AMI 적용
+# 2. 시작 템플릿 (Launch Template) - 변수 확장 적용
 # ==========================================
 resource "aws_launch_template" "app" {
   name_prefix   = "${var.env}-django-lt-"
-  image_id      = var.ami_id # 호출부에서 전달받은 ami-097ae6d3b77df772b 사용
+  image_id      = var.ami_id
   instance_type = var.instance_type
 
   vpc_security_group_ids = [var.app_sg_id]
 
-  # 골든 AMI 내부의 설정 파일에 동적 변수(DB/Redis 주소 등)를 주입
+  # 골든 AMI 내부의 .env 파일에 들어갈 모든 변수를 주입합니다.
   user_data = base64encode(templatefile("${path.module}/userdata.sh", {
-    DB_HOST       = var.db_host
-    REDIS_HOST    = var.redis_host
-    MONITORING_IP = var.monitoring_ip
-    efs_id = var.efs_id
+    # 1. Django 핵심 설정
+    django_secret_key = random_password.django_secret.result
+    debug             = "False"
+    alb_dns           = var.alb_dns_name # ALB DNS 주소 전달 필요
+
+    # 2. DB 설정 (Master / Replica)
+    db_name              = var.db_name
+    db_user              = var.db_user
+    db_password          = var.db_password
+    db_host              = var.db_host
+    db_readonly_host     = var.db_readonly_host
+    db_readonly_user     = var.db_user
+    db_readonly_password = var.db_password
+
+    # 3. 인프라 및 외부 API
+    redis_host          = var.redis_host
+    monitoring_ip       = var.monitoring_ip
+    efs_id              = var.efs_id
+    naver_client_id     = var.naver_client_id
+    naver_client_secret = var.naver_client_secret
+    kakao_api_key       = var.kakao_api_key
   }))
 
   lifecycle {
@@ -72,7 +98,7 @@ resource "aws_autoscaling_group" "app_asg" {
 
   min_size         = 2
   max_size         = 4
-  desired_capacity = 2
+  desired_capacity = 2 # 기본 2대 실행
 
   launch_template {
     id      = aws_launch_template.app.id

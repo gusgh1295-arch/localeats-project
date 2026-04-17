@@ -33,6 +33,7 @@ LAYERS=(
     "stage/EFS"
     "stage/ALB"
     "stage/Monitoring"
+    "stage/Application"
 )
 
 # 5. 순차 배포 루프
