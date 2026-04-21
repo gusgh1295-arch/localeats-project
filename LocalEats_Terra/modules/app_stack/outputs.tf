@@ -27,3 +27,20 @@ output "asg_id" {
   description = "생성된 오토 스케일링 그룹의 ID"
   value       = aws_autoscaling_group.app_asg.id
 }
+# ==========================================
+# 4. 모니터링을 위한 인스턴스 IP 출력 
+# ==========================================
+
+# 현재 오토 스케일링 그룹(ASG)에서 실행 중인 인스턴스 정보를 가져오는 데이터 소스
+data "aws_instances" "app_instances" {
+  instance_tags = {
+    "aws:autoscaling:groupName" = aws_autoscaling_group.app_asg.name
+  }
+
+  instance_state_names = ["running"]
+}
+
+output "app_instance_private_ips" {
+  description = "App ASG 내에서 현재 실행 중인 인스턴스들의 Private IP 리스트"
+  value       = data.aws_instances.app_instances.private_ips
+}

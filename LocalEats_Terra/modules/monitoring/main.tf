@@ -1,4 +1,3 @@
-# 현재 리전 정보를 가져오기 위한 데이터 소스 (알람 ARN 조합에 필요)
 data "aws_region" "current" {}
 
 # ==========================================
@@ -9,12 +8,16 @@ module "ec2_instance" {
   version = "~> 5.6"
 
   name = "${var.env}-monitoring-server"
-
+  ami                    = "ami-0c003e98ceffee43e"
   instance_type          = var.instance_type
   vpc_security_group_ids = [var.console_sg_id]
   subnet_id              = var.subnet_id
 
-  # 모니터링 데이터 유실 방지를 위한 넉넉한 EBS 볼륨
+  # 외부 userdata.sh 파일을 불러오고 변수를 주입
+  user_data = templatefile("${path.module}/userdata.sh", {
+    app_private_ip = var.app_private_ip
+  })
+
   root_block_device = [
     {
       volume_size = 50
@@ -24,15 +27,13 @@ module "ec2_instance" {
 
   tags = {
     Environment = var.env
-    Role        = "Monitoring"
+    Role         = "Monitoring"
   }
 }
 
 # ==========================================
 # 2. [Custom] 단일 EC2 셀프 힐링 시스템 (Auto Recovery)
 # ==========================================
-# AWS 물리적 하드웨어 장애(StatusCheckFailed_System) 발생 시, 
-# 자동으로 인스턴스를 복구(Recover)시키는 CloudWatch 알람을 생성합니다.
 resource "aws_cloudwatch_metric_alarm" "auto_recover" {
   alarm_name          = "${var.env}-monitoring-auto-recovery"
   namespace           = "AWS/EC2"
@@ -46,8 +47,8 @@ resource "aws_cloudwatch_metric_alarm" "auto_recover" {
   threshold           = 0
   metric_name         = "StatusCheckFailed_System"
 
-  # 공식 모듈에서 만들어진 EC2의 ID를 가져와서 연결!
   dimensions = {
     InstanceId = module.ec2_instance.id
   }
 }
+

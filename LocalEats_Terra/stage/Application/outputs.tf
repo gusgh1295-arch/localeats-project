@@ -11,3 +11,8 @@ output "asg_name" {
   description = "생성된 오토 스케일링 그룹 이름"
   value       = module.app_stack.asg_name 
 }
+
+output "app_instance_private_ips" {
+  description = "모니터링으로 넘겨줄 App 서버의 Private IP"
+  value       = module.app_stack.app_instance_private_ips
+}
