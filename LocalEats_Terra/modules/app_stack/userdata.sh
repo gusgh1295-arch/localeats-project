@@ -1,23 +1,26 @@
 #!/bin/bash
 
 # 1. 시스템 패키지 설치 (MariaDB 클라이언트 및 개발 헤더)
-# mysql 명령어와 django mysqlclient 빌드를 위해 필수입니다.
 dnf install -y mariadb105 mariadb105-devel gcc python3-devel httpd mod_wsgi
 
-# 2. 환경 변수 가공 (포트 번호 제거 로직 추가)
-# AWS RDS 엔드포인트에 포함된 :3306을 제거하여 주소만 남깁니다.
+# 2. 환경 변수 가공 (포트 번호 제거 및 인스턴스 IP 추출 추가)
 DB_HOST_ONLY=$(echo "${db_host}" | cut -d: -f1)
 DB_READONLY_HOST_ONLY=$(echo "${db_readonly_host}" | cut -d: -f1)
+
+# [수정] IMDSv2를 이용해 현재 인스턴스의 Private IP 추출
+TOKEN=$(curl -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+PRIVATE_IP=$(curl -H "X-aws-ec2-metadata-token: $TOKEN" -s http://169.254.169.254/latest/meta-data/local-ipv4)
 
 # 3. 프로젝트 경로 및 설정
 PROJECT_ROOT="/home/ec2-user/localeats"
 ENV_FILE="$${PROJECT_ROOT}/.env"
 
 # 4. .env 파일 생성
+# [수정] ALLOWED_HOSTS에 변수로 받은 호스트와 현재 추출한 PRIVATE_IP를 합침
 cat <<EOF > $ENV_FILE
 SECRET_KEY=${django_secret_key}
 DEBUG=${debug}
-ALLOWED_HOSTS=${allowed_hosts}
+ALLOWED_HOSTS=${allowed_hosts},$${PRIVATE_IP},127.0.0.1,localhost
 CSRF_TRUSTED_ORIGINS=https://${alb_dns}
 SITE_URL=https://${alb_dns}
 
@@ -46,7 +49,7 @@ chmod -R 755 $${PROJECT_ROOT}
 chmod 644 $ENV_FILE
 usermod -a -G ec2-user apache
 
-# 6. SELinux 설정 (Apache가 네트워크 및 DB에 접근할 수 있도록 허용)
+# 6. SELinux 설정
 setsebool -P httpd_enable_homedirs 1
 setsebool -P httpd_can_network_connect 1
 setsebool -P httpd_can_network_connect_db 1
@@ -56,11 +59,8 @@ chcon -R -t httpd_sys_content_t $${PROJECT_ROOT}
 sudo -u ec2-user -i <<'EOF'
 cd /home/ec2-user/localeats
 source venv/bin/activate
-# 패키지 의존성 재확인 (필요시)
-# pip install --upgrade pip
-# pip install -r requirements.txt
-python manage.py collectstatic --noinput
-python manage.py migrate --noinput
+python3 manage.py collectstatic --noinput
+python3 manage.py migrate --noinput
 EOF
 
 # 8. 서버 재시작
