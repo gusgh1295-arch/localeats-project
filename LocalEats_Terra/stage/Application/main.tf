@@ -73,7 +73,7 @@ module "app_stack" {
 
   # [1] 기본 정보
   env           = "stage"
-  ami_id        = "ami-0d6bb91b4396368d5"
+  ami_id        = "ami-05e7eaf8ee25e42b5"
   instance_type = "t3.medium"
 
   # [2] 네트워크 및 보안 (동적 참조)
@@ -86,15 +86,15 @@ module "app_stack" {
   alb_dns_name     = data.terraform_remote_state.alb.outputs.alb_dns_name
 
   # [4] 데이터베이스 및 캐시 (동적 참조)
-  db_host          = data.terraform_remote_state.rds.outputs.stage_db_endpoint
-  db_readonly_host = data.terraform_remote_state.rds.outputs.stage_db_replica_endpoint
+  db_host          = data.terraform_remote_state.rds.outputs.db_writer_endpoint
+  db_readonly_host = data.terraform_remote_state.rds.outputs.db_reader_endpoint
   redis_host       = data.terraform_remote_state.redis.outputs.stage_redis_endpoint
   
   # [5] EFS 및 모니터링 (동적 참조)
   efs_id           = data.terraform_remote_state.storage.outputs.efs_id
   monitoring_ip    = data.terraform_remote_state.monitoring.outputs.monitoring_private_ip
 
-  # [6] 사용자가 직접 입력해야 하는 값들 (진짜 변수만!)
+  # [6] 사용자가 직접 입력해야 하는 값들 (진짜 변수만)
   db_name             = var.db_name
   db_user             = var.db_user
   db_password         = var.db_password

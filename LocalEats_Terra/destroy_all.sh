@@ -21,6 +21,7 @@ echo -e "${RED}==================================================${NC}"
 
 # 4. 삭제 순서 (★배포 순서의 정반대여야 합니다★)
 LAYERS=(
+    "stage/Application"
     "stage/Monitoring"
     "stage/ALB"
     "stage/EFS"

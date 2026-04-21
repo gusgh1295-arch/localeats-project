@@ -64,6 +64,7 @@ resource "aws_launch_template" "app" {
     django_secret_key = random_password.django_secret.result
     debug             = "False"
     alb_dns           = var.alb_dns_name # ALB DNS 주소 전달 필요
+    allowed_hosts     = var.alb_dns_name
 
     # 2. DB 설정 (Master / Replica)
     db_name              = var.db_name
