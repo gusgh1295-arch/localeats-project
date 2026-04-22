@@ -14,9 +14,7 @@ module "ec2_instance" {
   subnet_id              = var.subnet_id
 
   # 외부 userdata.sh 파일을 불러오고 변수를 주입
-  user_data = templatefile("${path.module}/userdata.sh", {
-    app_private_ip = var.app_private_ip
-  })
+  user_data = file("${path.module}/userdata.sh")
 
   root_block_device = [
     {

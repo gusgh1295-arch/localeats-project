@@ -17,8 +17,3 @@ variable "subnet_id" {
   description = "모니터링 서버가 배치될 Private 또는 Public 서브넷 ID"
   type        = string
 }
-
-variable "app_private_ip" {
-  description = "감시 대상인 App 서버의 Private IP (Prometheus scrape target 설정에 사용)"
-  type        = string
-}
