@@ -1,5 +1,5 @@
 # ==========================================
-# AWS Application Load Balancer 수정본
+# AWS Application Load Balancer
 # ==========================================
 module "alb" {
   source  = "terraform-aws-modules/alb/aws"
@@ -31,13 +31,11 @@ module "alb" {
     }
   }
 
-  # 2. 리스너 설정 (이 부분을 수정하세요!)
+  # 2. 리스너 설정
   listeners = {
     http-80 = {
       port     = 80
       protocol = "HTTP"
-
-      # [중요] 아래 forward 블록만 남기고, 이전의 fixed_response 블록은 "삭제"해야 합니다!
       forward = {
         target_group_key = "ex-tg"
       }

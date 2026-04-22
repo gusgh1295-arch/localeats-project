@@ -45,10 +45,10 @@ do
 
     echo -e "${RED}  - 삭제 진행 중 (terraform destroy)...${NC}"
     # -auto-approve를 넣어 삭제 확인 과정을 자동 통과시킵니다.
-    terraform destroy -auto-approve
-
-    echo -e "${GREEN}✅ $LAYER 삭제 완료!${NC}"
-    
+    terraform destroy -auto-approve || {
+        echo -e "${RED}  ❌ $LAYER 삭제 중 에러 발생. 다음 계층으로 넘어갑니다...${NC}"
+        continue
+    }
     cd "$ROOT_DIR"
 done
 
