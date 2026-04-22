@@ -19,7 +19,6 @@ terraform {
 
 provider "aws" {
   region = "ap-northeast-2"
-  profile = "localeats-admin" # 서울 리전
 
   # 모든 리소스에 공통으로 붙을 태그 자동 적용
   default_tags {
