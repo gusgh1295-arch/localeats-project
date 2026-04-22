@@ -4,7 +4,7 @@
 data "terraform_remote_state" "vpc" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0413"
+    bucket = "localeats-state-bucket-03301-2026-0422"
     key    = "stage/vpc/terraform.tfstate"
     region = "ap-northeast-2"
   }
@@ -13,7 +13,7 @@ data "terraform_remote_state" "vpc" {
 data "terraform_remote_state" "security" {
   backend = "s3"
   config = { 
-    bucket = "localeats-state-bucket-03301-2026-0413"
+    bucket = "localeats-state-bucket-03301-2026-0422"
     key    = "stage/security/terraform.tfstate"
     region = "ap-northeast-2" 
   }
@@ -22,7 +22,7 @@ data "terraform_remote_state" "security" {
 data "terraform_remote_state" "rds" {
   backend = "s3"
   config = { 
-    bucket = "localeats-state-bucket-03301-2026-0413"
+    bucket = "localeats-state-bucket-03301-2026-0422"
     key    = "stage/rds/terraform.tfstate"
     region = "ap-northeast-2" 
   }
@@ -31,7 +31,7 @@ data "terraform_remote_state" "rds" {
 data "terraform_remote_state" "redis" {
   backend = "s3"
   config = { 
-    bucket = "localeats-state-bucket-03301-2026-0413"
+    bucket = "localeats-state-bucket-03301-2026-0422"
     key    = "stage/redis/terraform.tfstate"
     region = "ap-northeast-2" 
   }
@@ -40,7 +40,7 @@ data "terraform_remote_state" "redis" {
 data "terraform_remote_state" "alb" {
   backend = "s3"
   config = { 
-    bucket = "localeats-state-bucket-03301-2026-0413"
+    bucket = "localeats-state-bucket-03301-2026-0422"
     key    = "stage/alb/terraform.tfstate"
     region = "ap-northeast-2" 
   }
@@ -49,7 +49,7 @@ data "terraform_remote_state" "alb" {
 data "terraform_remote_state" "monitoring" {
   backend = "s3"
   config = { 
-    bucket = "localeats-state-bucket-03301-2026-0413"
+    bucket = "localeats-state-bucket-03301-2026-0422"
     key    = "stage/monitoring/terraform.tfstate"
     region = "ap-northeast-2" 
   }
@@ -58,7 +58,7 @@ data "terraform_remote_state" "monitoring" {
 data "terraform_remote_state" "storage" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0413"
+    bucket = "localeats-state-bucket-03301-2026-0422"
     key    = "stage/efs/terraform.tfstate" # EFS가 생성된 경로
     region = "ap-northeast-2"
   }

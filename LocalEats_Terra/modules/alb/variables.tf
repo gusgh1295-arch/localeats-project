@@ -28,3 +28,4 @@ variable "console_alb_sg_id" {
   description = "콘솔에서 직접 생성한 ALB용 보안 그룹 ID (80/443 허용)"
   type        = string
 }
+

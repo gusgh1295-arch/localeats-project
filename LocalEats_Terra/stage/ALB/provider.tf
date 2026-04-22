@@ -7,7 +7,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket         = "localeats-state-bucket-03301-2026-0413"
+    bucket         = "localeats-state-bucket-03301-2026-0422"
     key            = "stage/alb/terraform.tfstate" # ALB 전용 상태 저장
     region         = "ap-northeast-2"
     dynamodb_table = "terraform-up-and-running-locks"
@@ -17,6 +17,7 @@ terraform {
 
 provider "aws" {
   region = "ap-northeast-2"
+  profile = "localeats-admin"
 
   default_tags {
     tags = {

@@ -1,6 +1,6 @@
 # 1. S3 버킷 생성 (tfstate 저장용)
 resource "aws_s3_bucket" "terraform_state" {
-  bucket = "localeats-state-bucket-03301-2026-0413"
+  bucket = "localeats-state-bucket-03301-2026-0422"
 
   force_destroy = true
   # 실수로 버킷을 삭제하는 것을 방지
