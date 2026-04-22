@@ -32,7 +32,7 @@ LAYERS=(
     "stage/Redis"
     "stage/EFS"
     "stage/ALB"
-    "stage/Monitoring"
+    "stage/Monitoring"  
     "stage/Application"
 )
 
