@@ -1,10 +1,61 @@
 # ==========================================
-# 0. Django SECRET_KEY 자동 생성 (추가)
+# 0. EC2 IAM 역할 (Secrets Manager + CloudWatch + SSM Session Manager)
 # ==========================================
-resource "random_password" "django_secret" {
-  length           = 50
-  special          = true
-  override_special = "!@#$%^&*(-_=+)" # Django에서 안전한 특수문자
+resource "aws_iam_role" "ec2_role" {
+  name = "${var.env}-django-ec2-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+
+  tags = {
+    Environment = var.env
+    ManagedBy   = "Terraform"
+  }
+}
+
+# Secrets Manager: DB 패스워드 + 앱 시크릿 읽기 권한
+resource "aws_iam_role_policy" "secrets_policy" {
+  name = "${var.env}-django-secrets-policy"
+  role = aws_iam_role.ec2_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["secretsmanager:GetSecretValue"]
+        Resource = [var.db_secret_arn, var.app_secret_arn]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt"]
+        Resource = ["*"]
+      }
+    ]
+  })
+}
+
+# CloudWatch Agent 권한
+resource "aws_iam_role_policy_attachment" "cloudwatch" {
+  role       = aws_iam_role.ec2_role.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+}
+
+# SSM Session Manager 권한 (EC2 콘솔 접속용)
+resource "aws_iam_role_policy_attachment" "ssm_core" {
+  role       = aws_iam_role.ec2_role.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "ec2_profile" {
+  name = "${var.env}-django-ec2-profile"
+  role = aws_iam_role.ec2_role.name
 }
 
 # ==========================================
@@ -17,7 +68,7 @@ resource "aws_lb_target_group" "app_tg" {
   vpc_id      = var.vpc_id
 
   health_check {
-    path                = "/" 
+    path                = "/"
     protocol            = "HTTP"
     matcher             = "200"
     port                = "80"
@@ -49,7 +100,7 @@ resource "aws_lb_listener_rule" "app_routing" {
 }
 
 # ==========================================
-# 2. 시작 템플릿 (Launch Template) - 변수 확장 적용
+# 2. 시작 템플릿 (Launch Template)
 # ==========================================
 resource "aws_launch_template" "app" {
   name_prefix   = "${var.env}-django-lt-"
@@ -58,30 +109,22 @@ resource "aws_launch_template" "app" {
 
   vpc_security_group_ids = [var.app_sg_id]
 
-  # 골든 AMI 내부의 .env 파일에 들어갈 모든 변수를 주입합니다.
-  user_data = base64encode(templatefile("${path.module}/userdata.sh", {
-    # 1. Django 핵심 설정
-    django_secret_key = random_password.django_secret.result
-    debug             = "False"
-    alb_dns           = var.alb_dns_name # ALB DNS 주소 전달 필요
-    allowed_hosts     = var.alb_dns_name
+  iam_instance_profile {
+    name = aws_iam_instance_profile.ec2_profile.name
+  }
 
-    # 2. DB 설정 (Master / Replica)
-    db_name              = var.db_name
-    db_user              = var.db_user
-    db_password          = var.db_password
-    db_host              = var.db_host
-    db_readonly_host     = var.db_readonly_host
-    db_readonly_user     = var.db_user
-    db_readonly_password = var.db_password
-
-    # 3. 인프라 및 외부 API
-    redis_host          = var.redis_host
-    monitoring_ip       = var.monitoring_ip
-    efs_id              = var.efs_id
-    naver_client_id     = var.naver_client_id
-    naver_client_secret = var.naver_client_secret
-    kakao_api_key       = var.kakao_api_key
+  # 비민감 인프라 값만 직접 주입, 민감값은 ARN으로 전달해 런타임에 Secrets Manager에서 조회
+  user_data = base64encode(templatefile("${path.module}/runtime_init.sh", {
+    db_host          = var.db_host
+    db_readonly_host = var.db_readonly_host
+    db_name          = var.db_name
+    db_user          = var.db_user
+    db_readonly_user = var.db_readonly_user
+    debug            = var.debug
+    allowed_hosts    = var.allowed_hosts
+    alb_dns          = var.alb_dns
+    DB_SECRET_ARN    = var.db_secret_arn
+    APP_SECRET_ARN   = var.app_secret_arn
   }))
 
   lifecycle {
@@ -99,7 +142,7 @@ resource "aws_autoscaling_group" "app_asg" {
 
   min_size         = 2
   max_size         = 4
-  desired_capacity = 2 # 기본 2대 실행
+  desired_capacity = 2
 
   launch_template {
     id      = aws_launch_template.app.id

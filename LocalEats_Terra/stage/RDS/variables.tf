@@ -7,14 +7,8 @@ variable "env" {
   default = "stage"
 }
 
-variable "db_password" {
-  type      = string
-  default   = "DjangoSecretPass123!"
-  sensitive = true
-}
 
 variable "db_instance_class" {
   description = "MySQL 8.4 권장 사양 (범용 인스턴스 사용)"
   type        = string
-  default     = "db.t3.medium" 
-}
+  default     
