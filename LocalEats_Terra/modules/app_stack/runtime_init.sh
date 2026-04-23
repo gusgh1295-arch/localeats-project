@@ -9,7 +9,11 @@
 #    db_host, db_readonly_host
 #    db_name, db_user, db_readonly_user
 #    debug, allowed_hosts, alb_dns
-#    DB_SECRET_ARN, APP_SECRET_ARN
+#    APP_SECRET_ARN
+#
+#  APP_SECRET_ARN JSON 키 목록:
+#    SECRET_KEY, DB_PASSWORD, DB_READONLY_PASSWORD
+#    NAVER_CLIENT_ID, NAVER_CLIENT_SECRET, KAKAO_REST_API_KEY
 # ============================================================
 
 set -e
@@ -38,21 +42,14 @@ get_secret_value() {
     2>/dev/null || echo "$default"
 }
 
-# DB 시크릿 (Aurora 자동 생성)
-DB_SECRET_JSON=$(aws secretsmanager get-secret-value \
-    --region "$REGION" \
-    --secret-id "${DB_SECRET_ARN}" \
-    --query SecretString \
-    --output text 2>/dev/null || echo "{}")
-DB_PASSWORD=$(get_secret_value "$DB_SECRET_JSON" "password" "")
-
-# 앱 시크릿
+# 앱 시크릿 (SECRET_KEY, DB_PASSWORD, API 키 등 모두 포함)
 APP_SECRET_JSON=$(aws secretsmanager get-secret-value \
     --region "$REGION" \
     --secret-id "${APP_SECRET_ARN}" \
     --query SecretString \
     --output text 2>/dev/null || echo "{}")
 DJANGO_SECRET_KEY=$(get_secret_value  "$APP_SECRET_JSON" "SECRET_KEY"           "CHANGE_ME")
+DB_PASSWORD=$(get_secret_value        "$APP_SECRET_JSON" "DB_PASSWORD"          "")
 DB_READONLY_PW=$(get_secret_value     "$APP_SECRET_JSON" "DB_READONLY_PASSWORD" "")
 NAVER_CLIENT_ID=$(get_secret_value    "$APP_SECRET_JSON" "NAVER_CLIENT_ID"      "")
 NAVER_CLIENT_SECRET=$(get_secret_value "$APP_SECRET_JSON" "NAVER_CLIENT_SECRET" "")

@@ -30,7 +30,7 @@ resource "aws_iam_role_policy" "secrets_policy" {
       {
         Effect   = "Allow"
         Action   = ["secretsmanager:GetSecretValue"]
-        Resource = [var.db_secret_arn, var.app_secret_arn]
+        Resource = [var.app_secret_arn]
       },
       {
         Effect   = "Allow"
@@ -123,7 +123,6 @@ resource "aws_launch_template" "app" {
     debug            = var.debug
     allowed_hosts    = var.allowed_hosts
     alb_dns          = var.alb_dns
-    DB_SECRET_ARN    = var.db_secret_arn
     APP_SECRET_ARN   = var.app_secret_arn
   }))
 

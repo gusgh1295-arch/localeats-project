@@ -1,7 +1,7 @@
 data "terraform_remote_state" "vpc" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0422"
+    bucket = "localeats-state-bucket-03301-2026-0423"
     key    = "stage/vpc/terraform.tfstate"
     region = "ap-northeast-2"
   }

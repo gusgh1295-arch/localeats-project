@@ -1,14 +1,5 @@
 # ==========================================
-# 1. Django 관련 출력
-# ==========================================
-output "django_secret_key" {
-  description = "테라폼 random_password로 자동 생성된 Django SECRET_KEY"
-  value       = random_password.django_secret.result
-  sensitive   = true # terraform apply 시 화면에 노출되지 않도록 설정
-}
-
-# ==========================================
-# 2. 로드 밸런싱 관련 출력 (ALB/TG)
+# 1. 로드 밸런싱 관련 출력 (ALB/TG)
 # ==========================================
 output "target_group_arn" {
   description = "App 인스턴스들이 속한 대상 그룹(Target Group)의 ARN"

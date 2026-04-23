@@ -50,25 +50,32 @@ module "db_replica" {
 
   # 마스터의 ARN을 참조하여 복제 대상 지정
   replicate_source_db = module.db_master.db_instance_arn
-  
-  engine               = "mysql"
-  engine_version       = "8.4.8"
-  instance_class       = var.db_instance_class
-  
-  # [워닝 해결] 레플리카는 마스터의 용량을 상속받으므로 allocated_storage 제거
-  
-  port                   = "3306"
+
+  engine         = "mysql"
+  engine_version = "8.4.8"
+  instance_class = var.db_instance_class
+
+  # 레플리카는 username/password/db_name 불필요 (마스터에서 상속)
+  username = null
+  password = null
+
+  # 레플리카 전용 서브넷 그룹 생성
+  create_db_subnet_group = true
+  subnet_ids             = var.private_subnets
   vpc_security_group_ids = [var.rds_sg_id]
 
   family               = "mysql8.4"
   major_engine_version = "8.4"
 
+  # 레플리카는 백업 불필요 (마스터에서 관리)
   backup_retention_period = 0
-  skip_final_snapshot     = true
-  deletion_protection     = false
 
-  create_db_subnet_group = false
-  db_subnet_group_name   = module.db_master.db_subnet_group_id
+  # 레플리카 전용 옵션/파라미터 그룹 (마스터와 공유 안 함)
+  create_db_option_group    = false
+  create_db_parameter_group = false
+
+  skip_final_snapshot = true
+  deletion_protection = false
 
   tags = { Name = "${var.env}-mysql-replica" }
 }

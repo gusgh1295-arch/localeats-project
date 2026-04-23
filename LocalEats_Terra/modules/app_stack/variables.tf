@@ -24,10 +24,6 @@ variable "allowed_hosts" { type = string }
 variable "alb_dns" { type = string }
 
 # [Secrets Manager - 민감값은 ARN만 전달]
-variable "db_secret_arn" {
-  description = "Aurora Secrets Manager 시크릿 ARN (DB 패스워드 조회용)"
-  type        = string
-}
 variable "app_secret_arn" {
   description = "앱 시크릿 ARN (SECRET_KEY, API 키, 이메일 등)"
   type        = string

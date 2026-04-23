@@ -4,7 +4,7 @@
 data "terraform_remote_state" "vpc" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0422"
+    bucket = "localeats-state-bucket-03301-2026-0423"
     key    = "stage/vpc/terraform.tfstate"
     region = "ap-northeast-2"
   }
@@ -13,7 +13,7 @@ data "terraform_remote_state" "vpc" {
 data "terraform_remote_state" "security" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0422"
+    bucket = "localeats-state-bucket-03301-2026-0423"
     key    = "stage/security/terraform.tfstate"
     region = "ap-northeast-2"
   }
@@ -22,7 +22,7 @@ data "terraform_remote_state" "security" {
 data "terraform_remote_state" "rds" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0422"
+    bucket = "localeats-state-bucket-03301-2026-0423"
     key    = "stage/rds/terraform.tfstate"
     region = "ap-northeast-2"
   }
@@ -31,7 +31,7 @@ data "terraform_remote_state" "rds" {
 data "terraform_remote_state" "redis" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0422"
+    bucket = "localeats-state-bucket-03301-2026-0423"
     key    = "stage/redis/terraform.tfstate"
     region = "ap-northeast-2"
   }
@@ -40,7 +40,7 @@ data "terraform_remote_state" "redis" {
 data "terraform_remote_state" "alb" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0422"
+    bucket = "localeats-state-bucket-03301-2026-0423"
     key    = "stage/alb/terraform.tfstate"
     region = "ap-northeast-2"
   }
@@ -49,7 +49,7 @@ data "terraform_remote_state" "alb" {
 data "terraform_remote_state" "monitoring" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0422"
+    bucket = "localeats-state-bucket-03301-2026-0423"
     key    = "stage/monitoring/terraform.tfstate"
     region = "ap-northeast-2"
   }
@@ -58,7 +58,7 @@ data "terraform_remote_state" "monitoring" {
 data "terraform_remote_state" "storage" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0422"
+    bucket = "localeats-state-bucket-03301-2026-0423"
     key    = "stage/efs/terraform.tfstate"
     region = "ap-northeast-2"
   }
@@ -67,7 +67,7 @@ data "terraform_remote_state" "storage" {
 data "terraform_remote_state" "secrets" {
   backend = "s3"
   config = {
-    bucket = "localeats-state-bucket-03301-2026-0422"
+    bucket = "localeats-state-bucket-03301-2026-0423"
     key    = "stage/secrets/terraform.tfstate"
     region = "ap-northeast-2"
   }
@@ -96,15 +96,15 @@ module "app_stack" {
   # [4] 비민감 DB 설정 (인프라 output에서 가져옴)
   db_host          = data.terraform_remote_state.rds.outputs.db_writer_endpoint
   db_readonly_host = data.terraform_remote_state.rds.outputs.db_reader_endpoint
-  db_name          = "djangodb"
-  db_user          = "postgres"
-  db_readonly_user = "postgres"
+  db_name          = "localeats"
+  db_user          = "admin"
+  db_readonly_user = "admin"
 
   # [5] 앱 설정
   debug         = "False"
   allowed_hosts = data.terraform_remote_state.alb.outputs.alb_dns_name
 
   # [6] Secrets Manager ARN (민감값은 EC2 런타임에 직접 조회)
-  db_secret_arn  = data.terraform_remote_state.rds.outputs.stage_db_secret_arn
+  # DB 비밀번호도 app 시크릿 JSON에 DB_PASSWORD 키로 함께 저장
   app_secret_arn = data.terraform_remote_state.secrets.outputs.app_secret_arn
 }

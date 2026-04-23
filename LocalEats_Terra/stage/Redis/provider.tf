@@ -7,7 +7,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket         = "localeats-state-bucket-03301-2026-0422"
+    bucket         = "localeats-state-bucket-03301-2026-0423"
     key            = "stage/redis/terraform.tfstate" # Redis 전용 상태 저장
     region         = "ap-northeast-2"
     dynamodb_table = "terraform-up-and-running-locks"

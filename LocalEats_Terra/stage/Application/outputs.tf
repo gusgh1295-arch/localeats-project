@@ -13,6 +13,6 @@ output "asg_name" {
 }
 
 output "app_instance_private_ips" {
-  description = "모니터링으로 넘겨줄 App 서버의 Private IP"
+  description = "App ASG 인스턴스들의 Private IP 목록"
   value       = module.app_stack.app_instance_private_ips
 }

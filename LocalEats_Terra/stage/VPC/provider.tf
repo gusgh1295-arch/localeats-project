@@ -9,7 +9,7 @@ terraform {
 
   # 2. 상태 저장소 설정 (Backend)
   backend "s3" {
-    bucket         = "localeats-state-bucket-03301-2026-0422"
+    bucket         = "localeats-state-bucket-03301-2026-0423"
     key            = "stage/vpc/terraform.tfstate" # 환경/모듈별로 상태 격리
     region         = "ap-northeast-2"
     dynamodb_table = "terraform-up-and-running-locks"

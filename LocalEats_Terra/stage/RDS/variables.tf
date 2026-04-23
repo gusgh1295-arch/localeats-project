@@ -11,4 +11,5 @@ variable "env" {
 variable "db_instance_class" {
   description = "MySQL 8.4 권장 사양 (범용 인스턴스 사용)"
   type        = string
-  default     
+  default     = "db.t3.medium"
+}

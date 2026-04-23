@@ -7,7 +7,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket         = "localeats-state-bucket-03301-2026-0422"
+    bucket         = "localeats-state-bucket-03301-2026-0423"
     key            = "stage/secrets/terraform.tfstate"
     region         = "ap-northeast-2"
     dynamodb_table = "terraform-up-and-running-locks"

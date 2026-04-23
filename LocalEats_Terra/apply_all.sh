@@ -32,7 +32,8 @@ LAYERS=(
     "stage/Redis"
     "stage/EFS"
     "stage/ALB"
-    "stage/Monitoring"  
+    "stage/Monitoring"
+    "stage/Secrets"
     "stage/Application"
 )
 
@@ -54,7 +55,7 @@ do
     # 변경된 모듈 구조(MySQL 등)를 확실히 가져오도록 -upgrade 옵션 추가
     # 에러 발생 시 로그를 명확히 보기 위해 > /dev/null 제거
     echo -e "${GREEN}  - 초기화 중 (terraform init -upgrade)...${NC}"
-    terraform init -upgrade -input=false
+    terraform init -upgrade -reconfigure -input=false
 
     echo -e "${GREEN}  - 변경 사항 적용 중 (terraform apply)...${NC}"
     # -auto-approve를 통해 yes 입력 자동화
