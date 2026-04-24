@@ -84,7 +84,7 @@ NAVER_CLIENT_SECRET=$NAVER_CLIENT_SECRET
 KAKAO_REST_API_KEY=$KAKAO_API_KEY
 ENVEOF
 
-chmod 600 "$ENV_FILE"
+chmod 640 "$ENV_FILE"
 chown ec2-user:ec2-user "$ENV_FILE"
 
 # ── Django 마무리 작업 ───────────────────────────────────────
